@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Kontrola, zda skript neběží pod uživatelem root
+if [[ $EUID -eq 0 ]]; then
+    echo "Chyba: Nespouštějte tento skript jako root (makepkg to zakazuje)."
+    exit 1
+fi
+
+# Kontrola, zda už yay není nainstalovaný
+if command -v yay &> /dev/null; then
+    echo "yay je již nainstalovaný."
+    exit 0
+fi
+
+# 1. Aktualizace systému a instalace potřebných závislostí
+sudo pacman -Syu --needed --noconfirm git base-devel
+
+# 2. Příprava dočasného adresáře s automatickým úklidem po skončení
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+# 3. Stažení z AUR a instalace balíčku yay-bin
+git clone https://aur.archlinux.org/yay-bin.git "$TMP_DIR/yay-bin"
+cd "$TMP_DIR/yay-bin"
+makepkg -si --noconfirm
+
+# 4. Ověření instalace
+yay --version
+
+#### END OF FILE ####
+

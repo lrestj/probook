@@ -42,7 +42,7 @@
     },
 
     "memory": {
-        "format": "    {}% ",
+        "format": "    {}% ",
         "on-click": "pkill rofi || rofi -show drun -config ~/.config/rofi/menu.rasi"
     },
 
@@ -155,7 +155,7 @@
    "clock": {
        "timezone": "Europe/Prague",
        "locale": "cs_CZ.UTF-8",
-       "format": " {:%H:%M }",
+       "format": "  {:%H:%M }",
        "tooltip-format": "<big>{:L%e L%B %Y }</big>\n<tt><small>{calendar}</small></tt>",
        "format-alt": "{:L%A %d.%m.%Y}"
    },
@@ -166,7 +166,7 @@
            "critical": 15
        },
        "format": "{icon} {capacity}%  ❌",
-       "format-full": "{icon}  {capacity}%  ❌",
+       "format-full": "{icon} {capacity}%  ❌",
        "format-charging": "{capacity}%  ❌",
        "format-plugged": " {capacity}%  ❌",
        "format-alt": "{icon} {time}  ❌",

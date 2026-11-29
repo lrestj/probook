@@ -16,7 +16,7 @@ while true; do
     read -r -n 1 -s wm_choice
     case "$wm_choice" in
         ""|s|S)
-            exec niri-session
+            exec niri-session -l
             ;;
         r|R)
             echo "Restartování..."

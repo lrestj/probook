@@ -15,7 +15,7 @@ abbr grep "grep --color=auto"
 abbr yup "ya pkg upgrade"
 abbr reb "systemctl reboot"
 
-abbr in "pacman -S"
+abbr in "sudo pacman -S"
 abbr rem "sudo pacman -Rns"
 
 abbr cfg "git --git-dir=$HOME/.cfg.git/ --work-tree=$HOME"
