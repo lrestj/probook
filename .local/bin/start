@@ -16,17 +16,17 @@ while true; do
     read -r -n 1 -s wm_choice
     case "$wm_choice" in
         ""|s|S)
-            exec dbus-run-session /usr/bin/niri --session
+            exec niri-session
             ;;
         r|R)
             echo "Restartování..."
             sleep 1
-            exec loginctl reboot
+            exec systemctl reboot
             ;;
         v|V)
             echo "Vypínání..."
             sleep 1
-            exec loginctl poweroff
+            exec systemctl poweroff
             ;;
         *)
             echo "Neplatná volba. Stiskněte Enter, R nebo V."
