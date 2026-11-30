@@ -22,6 +22,7 @@ layout {
 
 spawn-sh-at-startup "swaybg -i '/home/libor/.dotfiles/wallpapers/void.png' -m fill"
 spawn-sh-at-startup "waybar"
+spawn-at-startup "/usr/lib/mate-polkit/polkit-mate-authentication-agent-1"
 spawn-sh-at-startup "nirileft.py & niri_solo_max.py"
 spawn-sh-at-startup "brightnessctl s 80%"
 spawn-sh-at-startup "swayidle -w"

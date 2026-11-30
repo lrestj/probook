@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -e
+
+if [[ $EUID -ne 0 ]]; then
+   echo "Chyba: Spusť skript pomocí sudo (např. sudo ./autologin.sh)"
+   exit 1
+fi
+
+TARGET_USER="${SUDO_USER:-$1}"
+if [[ -z "$TARGET_USER" ]]; then
+   read -rp "Zadej uživatelské jméno pro autologin: " TARGET_USER
+fi
+
+if ! id "$TARGET_USER" &>/dev/null; then
+   echo "Chyba: Uživatel '$TARGET_USER' neexistuje."
+   exit 1
+fi
+
+echo "Nastavuji autologin pro uživatele: $TARGET_USER"
+
+if systemctl is-active --quiet sddm || systemctl is-enabled --quiet sddm 2>/dev/null; then
+   echo "-> Detekován SDDM"
+   mkdir -p /etc/sddm.conf.d
+   SESSION=$(ls /usr/share/wayland-sessions /usr/share/xsessions 2>/dev/null | grep -E '\.desktop$' | head -n 1 | sed 's/\.desktop$//')
+   SESSION=${SESSION:-plasma}
+   cat <<EOF > /etc/sddm.conf.d/autologin.conf
+[Autologin]
+User=$TARGET_USER
+Session=$SESSION
+EOF
+   echo "Hotovo (nastavena relace: $SESSION)."
+
+elif systemctl is-active --quiet gdm || systemctl is-enabled --quiet gdm 2>/dev/null; then
+   echo "-> Detekován GDM"
+   mkdir -p /etc/gdm
+   cp -n /etc/gdm/custom.conf /etc/gdm/custom.conf.bak 2>/dev/null || true
+   cat <<EOF > /etc/gdm/custom.conf
+[daemon]
+AutomaticLoginEnable=True
+AutomaticLogin=$TARGET_USER
+EOF
+   echo "Hotovo."
+
+elif systemctl is-active --quiet lightdm || systemctl is-enabled --quiet lightdm 2>/dev/null; then
+   echo "-> Detekován LightDM"
+   groupadd -r autologin 2>/dev/null || true
+   gpasswd -a "$TARGET_USER" autologin
+   cp -n /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.bak
+   sed -i "s/^#\?autologin-user=.*/autologin-user=$TARGET_USER/" /etc/lightdm/lightdm.conf
+   echo "Hotovo."
+
+else
+   echo "-> Nenalezen žádný display manager, nastavuji autologin na TTY1"
+   AGETTY_PATH=$(command -v agetty)
+   mkdir -p /etc/systemd/system/getty@tty1.service.d
+   cat <<EOF > /etc/systemd/system/getty@tty1.service.d/override.conf
+[Service]
+ExecStart=
+ExecStart=-$AGETTY_PATH --autologin $TARGET_USER --noclear %I \$TERM
+EOF
+   systemctl daemon-reload
+   echo "Hotovo."
+fi
+
+echo "Vše nastaveno. Změny se projeví po restartu (reboot)."
+
+#### END OF FILE ####
