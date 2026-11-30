@@ -101,3 +101,5 @@ Templates/
 zbook/
 .config/vim/autoload/plug.vim
 .fontconfig/
+.bash_logout
+.hplip/
