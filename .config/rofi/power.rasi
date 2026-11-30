@@ -28,8 +28,8 @@ configuration {
 }
 
 window {
-    height: 210px;
-    width: 250px;
+    height: 185px;
+    width: 200px;
     background-color: @background;
     border:           3;
     padding:          8;
