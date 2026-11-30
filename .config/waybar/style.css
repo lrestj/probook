@@ -155,6 +155,9 @@ button:hover {
     margin-top: 2px;
     margin-bottom: 4px;
 }
+#pulseaudio {
+    padding-top: 4px;
+}
 
 #custom-scan,
 #custom-office,
