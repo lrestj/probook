@@ -5,6 +5,7 @@ if status is-interactive
 fzf --fish | source
 
 abbr mkusb --set-cursor -- "sudo dd if=% of=/dev/sdb bs=4M status=progress conv=fsync"
+abbr pacdiff "sudo pacdiff"
 abbr pc "niri msg pick-color"
 abbr pw "niri msg pick-window"
 abbr !! --position anywhere --function last_history_item
