@@ -1,57 +1,77 @@
 #!/bin/bash
-
 set -e
 
-echo
-echo "######################"
-echo "#  Instalace vim     #"
-echo "######################"
+cat << "EOF"
 
-vimver() { vim --version | head -1 | cut -d " " -f 5; }
+######################
+# Instalace gvim     #
+######################
+EOF
+
+vimver() { vim --version | head -1 | cut -d ' ' -f 5; }
 vimpatch() { vim --version | awk 'NR==2' | grep -oE '[0-9]+$'; }
 
-if [ -d /home/libor/.local/src/vim ]; then
-    cd $HOME/.local/src/vim
+echo "Kontroluji a instaluji závislosti pro kompilaci..."
+# sudo pacman -S --needed --noconfirm base-devel git gtk3 libxt libxpm
+
+CONFIGURE_OPTS="--with-features=huge --enable-gui=gtk3 --enable-cscope --enable-multibyte"
+
+if [ -d "$HOME/.local/src/vim" ]; then
+    cd "$HOME/.local/src/vim"
     git fetch origin
     LOCAL_HASH=$(git rev-parse HEAD)
-    REMOTE_HASH=$(git rev-parse @{u}) # @{u} is shorthand for the upstream branch
+    REMOTE_HASH=$(git rev-parse @{u})
+    
     if [ "$LOCAL_HASH" != "$REMOTE_HASH" ]; then
-        echo "##############################################"
-        echo "#  Používáte verzi VIM $(vimver).$(vimpatch) #"
-        echo "#  Aktualizace k dispozici, provádím...      #"
-        echo "##############################################"
+        cat << EOF
+##############################################
+# Používáte verzi GVIM $(vimver).$(vimpatch)  #
+# Aktualizace k dispozici, provádím...       #
+##############################################
+EOF
         sleep 3
+        
         git merge origin/master
         cd src
-        make distclean
-        make
+        make distclean || true
+        ./configure $CONFIGURE_OPTS
+        make -j$(nproc)
         sudo make install
-        echo
-        echo "##########################"
-        echo " Aktualizováno na verzi:  "
-        echo " $(vimver).$(vimpatch)    "  
-        echo "##########################"
+        
+        cat << EOF
+
+##########################
+Aktualizováno na verzi:
+$(vimver).$(vimpatch)
+##########################
+EOF
         sleep 3
     else
-        echo
-        echo "#################################"
-        echo "  Žádné dostupné aktualizace     "
-        echo "  pro VIM $(vimver).$(vimpatch)  "
-        echo "#################################"
+        cat << EOF
+
+#################################
+Žádné dostupné aktualizace
+pro GVIM $(vimver).$(vimpatch)
+#################################
+EOF
         sleep 3
     fi
-else    
-    mkdir -p $HOME/.local/src
-    cd $HOME/.local/src
+else
+    mkdir -p "$HOME/.local/src"
+    cd "$HOME/.local/src"
     git clone --depth 222 https://github.com/vim/vim.git
     cd vim/src
-    make
+    ./configure $CONFIGURE_OPTS
+    make -j$(nproc)
     sudo make install
-    echo
-    echo "##########################"
-    echo " Naistalována verze:      "
-    echo " $(vimver).$(vimpatch)    "  
-    echo "##########################"
+    
+    cat << EOF
+
+##########################
+Nainstalována verze:
+$(vimver).$(vimpatch)
+##########################
+EOF
     sleep 3
 fi
 
