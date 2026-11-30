@@ -3,7 +3,7 @@
 include "mouse.kdl"; include "keybinds.kdl"; include "windowsrules.kdl"
 
 cursor { xcursor-theme "Bibata-Modern-Classic"; xcursor-size 28; }
-screenshot-path "~/ %Y-%m-%d %H-%M-%S.png"
+screenshot-path "~/ Screenshot_%d-%m-%Y %H:%M:%S.png"
 hotkey-overlay { skip-at-startup; }
 animations { off; }; prefer-no-csd
 
