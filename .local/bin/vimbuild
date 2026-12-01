@@ -30,6 +30,12 @@ if [ -d "$HOME/.local/src/vim" ]; then
 ##############################################
 EOF
         sleep 3
+        sudo -v
+        while true; do
+            sudo -n true
+            sleep 60
+            kill -0 "$$" || exit
+        done 2>/dev/null &
         
         git merge origin/master
         cd src
